@@ -14,6 +14,7 @@
       --text-sub: #94a3b8;
       --accent: #38bdf8;
       --accent-2: #818cf8;
+      --hard: #fb7185;
       --success: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
@@ -176,7 +177,7 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
     .theme-btn {
@@ -214,6 +215,43 @@
     .theme-desc {
       font-size: 12px;
       color: var(--text-sub);
+    }
+
+    .hard-toggle {
+      width: 100%;
+      background: rgba(251, 113, 133, 0.06);
+      border: 1.5px solid rgba(251, 113, 133, 0.28);
+      color: var(--text-main);
+      border-radius: 16px;
+      padding: 13px 15px;
+      margin-bottom: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .hard-toggle.active {
+      background: rgba(251, 113, 133, 0.18);
+      border-color: var(--hard);
+      box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.35);
+    }
+
+    .hard-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fda4af;
+      flex-shrink: 0;
+    }
+
+    .hard-toggle.active .hard-badge {
+      background: var(--hard);
+      color: #1b050b;
     }
 
     .rule-note {
@@ -400,6 +438,11 @@
       background: linear-gradient(150deg, #1e2d52, #131c34);
     }
 
+    .card-back.hard-card {
+      background: linear-gradient(150deg, #3a1d39, #191633);
+      border-color: rgba(251, 113, 133, 0.42);
+    }
+
     .card-back.timeout-border {
       border-color: rgba(239, 68, 68, 0.75);
       box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
@@ -425,6 +468,12 @@
       border: 1px solid rgba(56, 189, 248, 0.3);
     }
 
+    .category-pill.hard-pill {
+      background: rgba(251, 113, 133, 0.2);
+      color: #fda4af;
+      border-color: rgba(251, 113, 133, 0.45);
+    }
+
     .q-counter {
       font-size: 12px;
       color: var(--text-sub);
@@ -433,7 +482,7 @@
 
     .prompt-text {
       margin: 14px 0 10px;
-      font-size: 23px;
+      font-size: 22px;
       font-weight: 900;
       line-height: 1.35;
       letter-spacing: -0.02em;
@@ -609,7 +658,7 @@
       </div>
       <div class="stat-box">
         <div class="stat-label">남은 덱</div>
-        <div id="deckLeft" class="stat-value">150</div>
+        <div id="deckLeft" class="stat-value">210</div>
       </div>
     </section>
 
@@ -617,14 +666,14 @@
     <main id="lobbyScreen" class="panel">
       <div class="section-title">
         <span>주제 카테고리 선택</span>
-        <span class="section-hint">총 150문제 · 복수 선택 가능</span>
+        <span id="poolSummaryHint" class="section-hint">총 210문제 · 복수 선택 가능</span>
       </div>
 
       <div class="theme-grid" id="themeGrid">
         <button type="button" class="theme-btn all-btn active" data-theme="ALL">
           <div>
-            <div class="theme-name">🎲 전체 테마 랜덤 (150문제)</div>
-            <div class="theme-desc">5개 직관적 카테고리를 섞어서 출제합니다</div>
+            <div class="theme-name">🎲 기본 5개 테마 전체</div>
+            <div class="theme-desc">음식·사물·장소·자연·브랜드 150문제</div>
           </div>
           <span class="section-hint">선택됨</span>
         </button>
@@ -654,6 +703,14 @@
           <div class="theme-desc">앱, 자동차, 스포츠 브랜드, 캐릭터 30문제</div>
         </button>
       </div>
+
+      <button id="hardToggleBtn" type="button" class="hard-toggle active" aria-pressed="true">
+        <div>
+          <div class="theme-name">🔥 고난도 챌린지 포함 (+60문제)</div>
+          <div class="theme-desc">수도·국경·인물·과학·명작 등 5초 순발력/상식 심화 문제</div>
+        </div>
+        <span class="hard-badge">포함됨</span>
+      </button>
 
       <div class="rule-note">
         <strong>서바이벌 규칙:</strong> 카드를 뒤집는 순간 <strong>5.00초</strong>가 시작됩니다. 주제에 맞는 답 <strong>3가지</strong>를 외치세요!
@@ -796,7 +853,12 @@
         "열쇠고리에 달 수 있는 것 3가지",
         "안경이나 선글라스 같은 아이웨어 3가지",
         "청소할 때 쓰는 도구 3가지",
-        "캠핑할 때 챙기는 물건 3가지"
+        "캠핑할 때 챙기는 물건 3가지",
+        "열쇠나 카드가 들어가는 소지품 3가지",
+        "주방 서랍에 들어 있는 조리도구 3가지",
+        "욕실 선반에 두는 세면도구 3가지",
+        "책꽂이에 꽂혀 있는 것 3가지",
+        "옷장에 걸어 두는 옷 3가지"
       ],
       place: [
         "지하철 2호선 역 이름 3가지",
@@ -810,7 +872,7 @@
         "유럽에 있는 나라 3가지",
         "동남아시아에 있는 나라 3가지",
         "서울에 있는 한강 다리 이름 3가지",
-        " 놀이공원 안에 있는 시설 3가지",
+        "놀이공원 안에 있는 시설 3가지",
         "도서관 안에 있는 공간 3가지",
         "기차역 이름 3가지",
         "산 이름 3가지",
@@ -893,30 +955,85 @@
         "한국 드라마·영화 제목 3가지",
         "요리 경연·예능 프로그램 이름 3가지",
         "유명 악기 브랜드 3가지"
+      ],
+      hard: [
+        "프랑스·이탈리아·스페인 외 유럽 나라 수도 3가지",
+        "북한과 국경을 맞댄 나라 3가지 (지리 상식)",
+        "조선 시대 왕 이름 3가지",
+        "한국사 속 유명 장군이나 독립운동가 3가지",
+        "지하철 1호선·4호선·9호선 중 서로 다른 노선 역 3개(노선별 1개씩)",
+        "유네스코 세계유산에 등재된 국내 장소 3가지",
+        "중동 지역에 있는 나라 3가지",
+        "카리브해·중미에 있는 나라 3가지",
+        "발틱 3국(에스토니아·라트비아·리투아니아) 중 2개 이상 포함 나라 이름 3가지",
+        "남극이나 북극 관련 단어·생물·기지 이름 3가지",
+        "주기율표 원소 이름 3가지",
+        "인체 뼈 이름 3가지",
+        "인체 장기 이름 3가지",
+        "태양계 행성 위성 이름 3가지 (예: 달, 타이탄 등)",
+        "맹금류(독수리·매·올빼미 등) 이름 3가지",
+        "관절동물·연체동물 중 문어·오징어·게 등 3가지",
+        "침엽수(소나무·전나무·잣나무 등) 이름 3가지",
+        "구기 종목 중 '세트제'나 '피리어드'를 쓰는 스포츠 3가지",
+        "펜싱·양궁·사격 등 표적/무기 스포츠 3가지",
+        "유명 첼로·바이올린·피아노 외 관악기·타악기 3가지",
+        "고전 음악 작곡가 이름 3가지",
+        "유명 화가 이름 3가지",
+        "유명 건축물 이름 3가지 (국내외 불문)",
+        "아카데미상·칸영화제 등 영화제 이름 3가지",
+        "디즈니·픽사 애니메이션 영화 제목 3가지",
+        "고전 문학·세계명작 소설 제목 3가지",
+        "한국 고전소설이나 시조 작가·작품 이름 3가지",
+        "명품 패션하우스 이름 3가지",
+        "고급 시계 브랜드 이름 3가지",
+        "슈퍼카·스포츠카 브랜드 이름 3가지",
+        "세계 3대 통신사·뉴스 매체 이름 3가지",
+        "노벨상 분야 3가지",
+        "사자성어 중 '동·서·남·북'이나 숫자가 들어간 사자성어 3가지",
+        "단위 이름 3가지 (예: 킬로그램, 볼트, 럭스 등)",
+        "화폐 단위 이름 3가지 (예: 엔, 유로, 페소 등)",
+        "비타민 이름 3가지 (예: 비타민 A, B, C 등)",
+        "혈액형·면역·백신 관련 용어 3가지",
+        "클라우드·운영체제·프로그래밍 언어 이름 3가지",
+        "인기 보드게임 이름 3가지",
+        "세계 7대 불가사의 중 이름 3가지",
+        "사막 이름 3가지",
+        "해협이나 운하 이름 3가지",
+        "화산 이름 3가지",
+        "고대 문명 이름 3가지",
+        "올림픽 메달 종류 3가지",
+        "육상 단거리·중장거리·도약·투척 중 서로 다른 종목 3가지",
+        "한국 전통놀이 이름 3가지",
+        "전통 국악기 이름 3가지",
+        "사계절 중 '입춘·하지·추분·동지' 같은 24절기 이름 3가지",
+        "한글 자음 중 쌍자음(ㄲ, ㄸ, ㅃ, ㅆ, ㅉ) 3가지",
+        "한글 모음 중 이중모음(ㅐ, ㅔ, ㅘ, ㅝ 등) 3가지",
+        "커피 추출 방식·기구 이름 3가지 (예: 에스프레소, 드립, 모카포트 등)",
+        "치즈 종류 3가지",
+        "허브나 향신료 이름 3가지",
+        "발효식품 이름 3가지",
+        "면 요리 종류 3가지 (동서양 불문)",
+        "만년필·기계식 키보드·카메라 렌즈 등 취미 용품 3가지",
+        "자전거 부품 이름 3가지 (예: 핸들, 페달, 체인 등)",
+        "등산·트레킹 장비 이름 3가지",
+        "해양 생물 중 포유류·어류·무척추동물 각 1종씩 3가지"
       ]
     };
 
-    // 사물·생활 30개로 맞추기 위해 5개 추가
-    QUESTIONS.object.push(
-      "열쇠나 카드가 들어가는 소지품 3가지",
-      "주방 서랍에 들어 있는 조리도구 3가지",
-      "욕실 선반에 두는 세면도구 3가지",
-      "책꽂이에 꽂혀 있는 것 3가지",
-      "옷장에 걸어 두는 옷 3가지"
-    );
-
     const THEME_META = {
-      food: { label: "🍜 음식·카페", short: "음식·카페" },
-      object: { label: "🎒 사물·생활", short: "사물·생활" },
-      place: { label: "🗺️ 장소·지리", short: "장소·지리" },
-      nature: { label: "🐾 자연·과학", short: "자연·과학" },
-      brand: { label: "🏷️ 엔터·브랜드", short: "엔터·브랜드" }
+      food: { label: "🍜 음식·카페", short: "음식·카페", isHard: false },
+      object: { label: "🎒 사물·생활", short: "사물·생활", isHard: false },
+      place: { label: "🗺️ 장소·지리", short: "장소·지리", isHard: false },
+      nature: { label: "🐾 자연·과학", short: "자연·과학", isHard: false },
+      brand: { label: "🏷️ 엔터·브랜드", short: "엔터·브랜드", isHard: false },
+      hard: { label: "🔥 고난도", short: "고난도", isHard: true }
     };
 
     const STORAGE_KEY = "five_sec_survival_best_v1";
     const DURATION = 5.0;
 
     let selectedThemes = new Set(["ALL"]);
+    let includeHard = true;
     let deck = [];
     let currentQuestion = null;
     let streak = 0;
@@ -939,6 +1056,8 @@
       gameScreen: document.getElementById("gameScreen"),
       gameoverScreen: document.getElementById("gameoverScreen"),
       themeGrid: document.getElementById("themeGrid"),
+      hardToggleBtn: document.getElementById("hardToggleBtn"),
+      poolSummaryHint: document.getElementById("poolSummaryHint"),
       startGameBtn: document.getElementById("startGameBtn"),
       timerRing: document.getElementById("timerRing"),
       marble: document.getElementById("marble"),
@@ -1023,9 +1142,10 @@
 
     function buildDeck() {
       let pool = [];
+      const baseKeys = ["food", "object", "place", "nature", "brand"];
       const activeKeys = selectedThemes.has("ALL")
-        ? Object.keys(QUESTIONS)
-        : Array.from(selectedThemes);
+        ? baseKeys
+        : Array.from(selectedThemes).filter((k) => baseKeys.includes(k));
 
       activeKeys.forEach((key) => {
         if (QUESTIONS[key]) {
@@ -1035,6 +1155,19 @@
         }
       });
 
+      if (includeHard) {
+        QUESTIONS.hard.forEach((text) => {
+          pool.push({ theme: "hard", text });
+        });
+      }
+
+      if (pool.length === 0) {
+        QUESTIONS.hard.forEach((text) => {
+          pool.push({ theme: "hard", text });
+        });
+      }
+
+      el.poolSummaryHint.textContent = `선택 풀 ${pool.length}문제 · 복수 선택 가능`;
       deck = shuffleArray(pool);
       updateStats();
     }
@@ -1067,7 +1200,8 @@
       lastBeepSecond = null;
 
       el.card3d.classList.remove("flipped");
-      el.cardBack.classList.remove("timeout-border");
+      el.cardBack.classList.remove("timeout-border", "hard-card");
+      el.cardCategory.classList.remove("hard-pill");
       el.timerRing.classList.remove("warn", "danger", "overtime");
       el.timerRing.style.setProperty("--progress", "100%");
       el.marble.style.setProperty("--angle", "0deg");
@@ -1088,6 +1222,11 @@
       el.cardCategory.textContent = meta.label;
       el.cardIndex.textContent = `연승 #${streak + 1}`;
       el.cardPrompt.textContent = currentQuestion.text;
+
+      if (meta.isHard) {
+        el.cardBack.classList.add("hard-card");
+        el.cardCategory.classList.add("hard-pill");
+      }
     }
 
     function startCountdown() {
@@ -1135,7 +1274,6 @@
         }
 
         if (remaining <= 0) {
-          // 5초 종료 시에도 자동 게임 오버 없이 수동 판정 대기 상태로 전환
           timerState = "overtime";
           el.timerNum.textContent = "0.00";
           el.timerNum.style.color = "#ef4444";
@@ -1241,7 +1379,23 @@
       el.lobbyScreen.classList.remove("hidden");
     }
 
-    // 테마 버튼 이벤트
+    function syncThemeButtons() {
+      document.querySelectorAll(".theme-btn").forEach((b) => {
+        const key = b.dataset.theme;
+        const active = selectedThemes.has(key);
+        b.classList.toggle("active", active);
+        if (key === "ALL") {
+          const hint = b.querySelector(".section-hint");
+          if (hint) hint.textContent = active ? "선택됨" : "";
+        }
+      });
+
+      el.hardToggleBtn.classList.toggle("active", includeHard);
+      el.hardToggleBtn.setAttribute("aria-pressed", String(includeHard));
+      const badge = el.hardToggleBtn.querySelector(".hard-badge");
+      if (badge) badge.textContent = includeHard ? "포함됨" : "제외됨";
+    }
+
     el.themeGrid.addEventListener("click", (e) => {
       const btn = e.target.closest(".theme-btn");
       if (!btn) return;
@@ -1256,21 +1410,21 @@
         } else {
           selectedThemes.add(theme);
         }
-        if (selectedThemes.size === 0) {
+        if (selectedThemes.size === 0 && !includeHard) {
           selectedThemes.add("ALL");
         }
       }
 
-      document.querySelectorAll(".theme-btn").forEach((b) => {
-        const key = b.dataset.theme;
-        const active = selectedThemes.has(key);
-        b.classList.toggle("active", active);
-        if (key === "ALL") {
-          const hint = b.querySelector(".section-hint");
-          if (hint) hint.textContent = active ? "선택됨" : "";
-        }
-      });
+      syncThemeButtons();
+      buildDeck();
+    });
 
+    el.hardToggleBtn.addEventListener("click", () => {
+      includeHard = !includeHard;
+      if (!includeHard && selectedThemes.size === 0) {
+        selectedThemes.add("ALL");
+      }
+      syncThemeButtons();
       buildDeck();
     });
 
@@ -1302,7 +1456,7 @@
       if (soundEnabled) playTone(660, 0.08, "sine", 0.1);
     });
 
-    // 초기 세팅
+    syncThemeButtons();
     buildDeck();
     updateStats();
   </script>
