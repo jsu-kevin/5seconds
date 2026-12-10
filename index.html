@@ -258,4 +258,699 @@
 
     .card-stage {
       perspective: 1100px;
-      margin-bottom: 1
+      margin-bottom: 16px;
+    }
+
+    .card-3d {
+      position: relative;
+      width: 100%;
+      min-height: 196px;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .card-3d.flipped {
+      transform: rotateY(180deg);
+      cursor: default;
+    }
+
+    .card-face {
+      position: relative;
+      min-height: 196px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 22px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .card-front {
+      background: linear-gradient(145deg, #1d294a, #121a30);
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .card-front-icon {
+      font-size: 34px;
+    }
+
+    .card-front-text {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .card-front-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .card-back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+      background: linear-gradient(150deg, #1e2d52, #131c34);
+    }
+
+    .card-back.timeout-border {
+      border-color: rgba(239, 68, 68, 0.75);
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+    }
+
+    .q-counter {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 700;
+    }
+
+    .prompt-text {
+      margin: 14px 0 10px;
+      font-size: 23px;
+      font-weight: 900;
+      line-height: 1.38;
+      letter-spacing: -0.02em;
+      word-break: keep-all;
+    }
+
+    .prompt-sub {
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 10px;
+    }
+
+    .judge-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 15px 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .judge-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .judge-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-next {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #052e16;
+    }
+
+    .btn-reshuffle {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+    }
+
+    .sub-actions {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .ghost-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">5s</div>
+        <div>
+          <div class="brand-title">5초 준다</div>
+          <div class="brand-sub">카드를 뒤집고 5초 안에 3가지 외치기</div>
+        </div>
+      </div>
+      <button id="soundToggle" class="icon-btn" type="button" aria-label="소리 전환">🔊 소리 ON</button>
+    </header>
+
+    <div class="deck-strip">
+      <span>전체 주제 풀: <strong id="totalPoolCount">235</strong>개</span>
+      <span>남은 카드: <strong id="deckLeft">235</strong>장</span>
+    </div>
+
+    <!-- 시작 화면 -->
+    <main id="startScreen" class="panel">
+      <div class="rule-note">
+        • 카드를 터치해 뒤집는 순간 <strong>5.00초</strong>가 시작됩니다.<br />
+        • 주제에 맞는 답 <strong>3가지</strong>를 외치세요.<br />
+        • <strong>5초가 지나도 자동으로 닫히지 않으며</strong>, 준비가 되면 직접 <strong>[다음 문제]</strong>를 눌러 새 카드를 뽑을 수 있습니다.
+      </div>
+      <button id="startBtn" class="primary-btn" type="button">게임 시작하기</button>
+    </main>
+
+    <!-- 플레이 화면 -->
+    <main id="gameScreen" class="panel hidden">
+      <div class="timer-wrap">
+        <div id="timerRing" class="timer-ring" style="--progress: 100%;">
+          <div class="timer-inner">
+            <div id="marble" class="marble" style="--angle: 0deg;"></div>
+            <div id="timerNum" class="timer-num">5.00</div>
+            <div id="timerStatus" class="timer-status">카드 탭해서 시작</div>
+          </div>
+        </div>
+        <div id="overtimeBanner" class="overtime-banner hidden">
+          ⏰ 5초 종료! [다음 문제]를 눌러 다음 카드로 넘어가세요.
+        </div>
+      </div>
+
+      <div class="card-stage">
+        <div id="card3d" class="card-3d" role="button" tabindex="0" aria-label="카드 뒤집기">
+          <div class="card-face card-front">
+            <div class="card-front-icon">🃏</div>
+            <div class="card-front-text">카드를 터치해 주제 공개 &amp; 5초 시작</div>
+            <div class="card-front-sub">즉시 5.00초 카운트다운이 시작됩니다</div>
+          </div>
+          <div id="cardBack" class="card-face card-back">
+            <div id="cardNumber" class="q-counter">카드 #1</div>
+            <div id="cardPrompt" class="prompt-text">주제가 여기에 표시됩니다</div>
+            <div class="prompt-sub">제한 시간 안에 서로 다른 3가지를 말하세요!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="nextBtn" class="judge-btn btn-next" type="button" disabled>
+          ▶ 다음 문제
+        </button>
+        <button id="reshuffleBtn" class="judge-btn btn-reshuffle" type="button">
+          🔀 다시 섞기
+        </button>
+      </div>
+
+      <div class="sub-actions">
+        <button id="homeBtn" class="ghost-btn" type="button">시작 화면으로</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const ALL_PROMPTS = [
+      "편의점 삼각김밥 맛 3가지",
+      "붕어빵 속재료 3가지",
+      "한국 라면 브랜드 3가지",
+      "치킨 프랜차이즈 브랜드 3가지",
+      "카페에서 파는 아이스 음료 3가지",
+      "김밥에 들어가는 기본 재료 3가지",
+      "짜장면집 사이드 메뉴 3가지",
+      "피자 토핑 3가지",
+      "초밥 종류 3가지",
+      "떡볶이 사리 3가지",
+      "국밥 종류 3가지",
+      "아이스크림 바 종류 3가지",
+      "과자 봉지 이름 3가지",
+      "샌드위치 속재료 3가지",
+      "파스타 종류 3가지",
+      "빵집에서 파는 빵 3가지",
+      "과일 주스 종류 3가지",
+      "라면에 넣어 먹는 재료 3가지",
+      "삼겹살과 같이 먹는 반찬 3가지",
+      "커피 메뉴 이름 3가지",
+      "만두 종류 3가지",
+      "우동 토핑 3가지",
+      "초콜릿 브랜드 3가지",
+      "시리얼 종류 3가지",
+      "찌개 종류 3가지",
+      "계란 요리 3가지",
+      "감자 요리 3가지",
+      "탄산음료 브랜드 3가지",
+      "도넛 맛 3가지",
+      "비빔밥에 들어가는 나물·재료 3가지",
+      "냉장고 문짝에 꽂혀 있는 것 3가지",
+      "바퀴가 달린 물건 3가지",
+      "지갑 안에 들어 있는 것 3가지",
+      "투명한 물건 3가지",
+      "손잡이가 달린 물건 3가지",
+      "책상 위에 올려두는 물건 3가지",
+      "화장실에 있는 물건 3가지",
+      "건전지로 작동하는 물건 3가지",
+      "주머니에 들어가는 작은 물건 3가지",
+      "거울이 달린 물건 3가지",
+      "끈이 달린 물건 3가지",
+      "전기를 꽂아야 작동하는 가전 3가지",
+      "모자 종류 3가지",
+      "신발 종류 3가지",
+      "가방 종류 3가지",
+      "시계가 달린 물건 3가지",
+      "우산이나 비옷 같은 우천용품 3가지",
+      "문구류 3가지",
+      "식탁 위에 놓는 식기 3가지",
+      "여행 캐리어에 챙기는 물건 3가지",
+      "침대 위에 있는 물건 3가지",
+      "열쇠고리에 달 수 있는 것 3가지",
+      "안경이나 선글라스 같은 아이웨어 3가지",
+      "청소할 때 쓰는 도구 3가지",
+      "캠핑할 때 챙기는 물건 3가지",
+      "열쇠나 카드가 들어가는 소지품 3가지",
+      "주방 서랍에 들어 있는 조리도구 3가지",
+      "욕실 선반에 두는 세면도구 3가지",
+      "책꽂이에 꽂혀 있는 것 3가지",
+      "옷장에 걸어 두는 옷 3가지",
+      "지하철 2호선 역 이름 3가지",
+      "대한민국 광역시·특별시 이름 3가지",
+      "국기에 빨간색이 들어간 나라 3가지",
+      "학교 안에 있는 공간 3가지",
+      "병원 안에 있는 진료과나 공간 3가지",
+      "공항에 있는 시설이나 구역 3가지",
+      "바다로 휴가 가는 국내 도시 3가지",
+      "대형마트 안에 있는 코너 3가지",
+      "유럽에 있는 나라 3가지",
+      "동남아시아에 있는 나라 3가지",
+      "서울에 있는 한강 다리 이름 3가지",
+      "놀이공원 안에 있는 시설 3가지",
+      "도서관 안에 있는 공간 3가지",
+      "기차역 이름 3가지",
+      "산 이름 3가지",
+      "섬 이름 3가지",
+      "백화점 층별 매장 종류 3가지",
+      "은행이나 우체국에 있는 것 3가지",
+      "캠핑장이나 휴게소에서 볼 수 있는 것 3가지",
+      "세계적인 관광 도시 3가지",
+      "남아메리카에 있는 나라 3가지",
+      "북아메리카에 있는 나라 3가지",
+      "오세아니아에 있는 나라 3가지",
+      "아프리카에 있는 나라 3가지",
+      "강 이름 3가지",
+      "호수나 저수지 이름 3가지",
+      "박물관이나 미술관에서 볼 수 있는 것 3가지",
+      "전통시장에서 파는 품목 3가지",
+      "주유소에서 볼 수 있는 것 3가지",
+      "영화관 안에 있는 것 3가지",
+      "다리가 4개인 동물 3가지",
+      "날개가 있는 동물 3가지",
+      "바다에 사는 물고기·해양생물 3가지",
+      "올림픽 종목 3가지",
+      "공을 사용하는 스포츠 3가지",
+      "라켓을 사용하는 스포츠 3가지",
+      "봄에 피는 꽃 3가지",
+      "사과나 배 같은 나무 열매 3가지",
+      "곤충 이름 3가지",
+      "파충류나 양서류 3가지",
+      "태양계 행성 3가지",
+      "날씨를 나타내는 말 3가지",
+      "악기 이름 3가지",
+      "겨울 스포츠 종목 3가지",
+      "물 위에서 하는 스포츠 3가지",
+      "육상 종목 3가지",
+      "체조나 무술 종목 3가지",
+      "새 이름 3가지",
+      "포유류 이름 3가지",
+      "조개나 갑각류 이름 3가지",
+      "버섯이나 채소 이름 3가지",
+      "나무 이름 3가지",
+      "별자리 이름 3가지",
+      "자연재해 이름 3가지",
+      "물속에서 숨 쉬는 생물 3가지",
+      "점프를 잘하는 동물 3가지",
+      "줄무늬가 있는 동물 3가지",
+      "껍질이 딱딱한 동물 3가지",
+      "물고기 이름 3가지",
+      "투구·글러브·배트 등 야구 용품 3가지",
+      "스마트폰에 설치하는 앱 이름 3가지",
+      "자동차 브랜드 3가지",
+      "스포츠 의류·신발 브랜드 3가지",
+      "동화 속 주인공 이름 3가지",
+      "만화·애니메이션 캐릭터 이름 3가지",
+      "게임 이름 3가지",
+      "화장품·스킨케어 브랜드 3가지",
+      "택배·물류 회사 이름 3가지",
+      "항공사 이름 3가지",
+      "은행 이름 3가지",
+      "카드사 이름 3가지",
+      "프랜차이즈 카페 브랜드 3가지",
+      "버거 프랜차이즈 브랜드 3가지",
+      "편의점 브랜드 3가지",
+      "OTT·영상 플랫폼 이름 3가지",
+      "음악 스트리밍·라디오 플랫폼 3가지",
+      "포털·검색·지도 서비스 이름 3가지",
+      "메신저·SNS 앱 이름 3가지",
+      "가전 브랜드 3가지",
+      "카메라·전자기기 브랜드 3가지",
+      "시계·주얼리 브랜드 3가지",
+      "안경·렌즈 브랜드 3가지",
+      "유명 문구·사무용품 브랜드 3가지",
+      "아웃도어·등산 브랜드 3가지",
+      "골프·테니스 용품 브랜드 3가지",
+      "유명 슈퍼히어로 이름 3가지",
+      "전래동화 제목 3가지",
+      "한국 드라마·영화 제목 3가지",
+      "요리 경연·예능 프로그램 이름 3가지",
+      "유명 악기 브랜드 3가지",
+      "프랑스·이탈리아·스페인 외 유럽 나라 수도 3가지",
+      "북한과 국경을 맞댄 나라 3가지",
+      "조선 시대 왕 이름 3가지",
+      "한국사 속 유명 장군이나 독립운동가 3가지",
+      "지하철 1호선·4호선·9호선 중 서로 다른 노선 역 3개(노선별 1개씩)",
+      "유네스코 세계유산에 등재된 국내 장소 3가지",
+      "중동 지역에 있는 나라 3가지",
+      "카리브해·중미에 있는 나라 3가지",
+      "발틱 3국 중 2개 이상 포함된 나라 이름 3가지",
+      "남극이나 북극 관련 단어·생물·기지 이름 3가지",
+      "주기율표 원소 이름 3가지",
+      "인체 뼈 이름 3가지",
+      "인체 장기 이름 3가지",
+      "태양계 행성 위성 이름 3가지",
+      "맹금류 이름 3가지",
+      "문어·오징어·게·새우 등 해산물 3가지",
+      "침엽수 이름 3가지",
+      "구기 종목 중 세트제나 피리어드를 쓰는 스포츠 3가지",
+      "펜싱·양궁·사격 등 표적/무기 스포츠 3가지",
+      "관악기나 타악기 3가지",
+      "고전 음악 작곡가 이름 3가지",
+      "유명 화가 이름 3가지",
+      "유명 건축물 이름 3가지",
+      "아카데미상·칸영화제 등 영화제 이름 3가지",
+      "디즈니·픽사 애니메이션 영화 제목 3가지",
+      "고전 문학·세계명작 소설 제목 3가지",
+      "한국 고전소설이나 시조 작가·작품 이름 3가지",
+      "명품 패션하우스 이름 3가지",
+      "고급 시계 브랜드 이름 3가지",
+      "슈퍼카·스포츠카 브랜드 이름 3가지",
+      "세계 뉴스 매체·통신사 이름 3가지",
+      "노벨상 분야 3가지",
+      "숫자가 들어간 사자성어 3가지",
+      "단위 이름 3가지",
+      "화폐 단위 이름 3가지",
+      "비타민 이름 3가지",
+      "혈액형·면역·백신 관련 용어 3가지",
+      "운영체제·프로그래밍 언어·클라우드 이름 3가지",
+      "인기 보드게임 이름 3가지",
+      "세계 7대 불가사의 이름 3가지",
+      "사막 이름 3가지",
+      "해협이나 운하 이름 3가지",
+      "화산 이름 3가지",
+      "고대 문명 이름 3가지",
+      "올림픽 메달 종류 3가지",
+      "육상 단거리·중장거리·도약·투척 중 서로 다른 종목 3가지",
+      "한국 전통놀이 이름 3가지",
+      "전통 국악기 이름 3가지",
+      "24절기 이름 3가지",
+      "한글 쌍자음 3가지",
+      "한글 이중모음 3가지",
+      "커피 추출 방식·기구 이름 3가지",
+      "치즈 종류 3가지",
+      "허브나 향신료 이름 3가지",
+      "발효식품 이름 3가지",
+      "면 요리 종류 3가지",
+      "만년필·기계식 키보드·카메라 렌즈 등 취미 용품 3가지",
+      "자전거 부품 이름 3가지",
+      "등산·트레킹 장비 이름 3가지",
+      "해양 생물 중 포유류·어류·무척추동물 각 1종씩 3가지",
+      "편의점 도시락·김밥·샌드위치 외 냉장 디저트 3가지",
+      "분식집 메뉴 3가지",
+      "전통 떡 종류 3가지",
+      "한국 차(茶) 종류 3가지",
+      "중국 요리 이름 3가지",
+      "일본 요리 이름 3가지",
+      "멕시코·이탈리아 외 세계 음식 3가지",
+      "베이킹 재료 3가지",
+      "소스나 양념 이름 3가지",
+      "과일 이름 3가지",
+      "견과류 이름 3가지",
+      "곡물 이름 3가지",
+      "차량 내부에 있는 것 3가지",
+      "운전할 때 쓰는 신호나 표지판 요소 3가지",
+      "비행기 안에 있는 것 3가지",
+      "호텔 객실 안에 있는 것 3가지",
+      "사무실에 있는 것 3가지",
+      "헬스장·체육관에 있는 기구·용품 3가지",
+      "문방구에서 파는 테이프·접착·자르기 도구 3가지",
+      "바느질·수선 도구 3가지",
+      "정원·화분에 쓰는 원예 용품 3가지",
+      "반려동물 용품 3가지",
+      "음악 장르 이름 3가지",
+      "춤·댄스 장르 이름 3가지",
+      "영화 장르 이름 3가지",
+      "보석·원석 이름 3가지",
+      "금속 이름 3가지"
+    ];
+
+    const DURATION = 5.0;
+
+    let deck = [];
+    let cardCount = 0;
+    let timerState = "idle"; // 'idle' | 'running' | 'overtime' | 'stopped'
+    let startTime = 0;
+    let rafId = null;
+    let lastBeepSecond = null;
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    const el = {
+      totalPoolCount: document.getElementById("totalPoolCount"),
+      deckLeft: document.getElementById("deckLeft"),
+      startScreen: document.getElementById("startScreen"),
+      gameScreen: document.getElementById("gameScreen"),
+      startBtn: document.getElementById("startBtn"),
+      timerRing: document.getElementById("timerRing"),
+      marble: document.getElementById("marble"),
+      timerNum: document.getElementById("timerNum"),
+      timerStatus: document.getElementById("timerStatus"),
+      overtimeBanner: document.getElementById("overtimeBanner"),
+      card3d: document.getElementById("card3d"),
+      cardBack: document.getElementById("cardBack"),
+      cardNumber: document.getElementById("cardNumber"),
+      cardPrompt: document.getElementById("cardPrompt"),
+      nextBtn: document.getElementById("nextBtn"),
+      reshuffleBtn: document.getElementById("reshuffleBtn"),
+      homeBtn: document.getElementById("homeBtn"),
+      soundToggle: document.getElementById("soundToggle")
+    };
+
+    function getAudioContext() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.09, type = "sine", volume = 0.12) {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(volume, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    }
+
+    function playFlipSound() {
+      playTone(520, 0.07, "triangle", 0.12);
+      setTimeout(() => playTone(780, 0.09, "triangle", 0.12), 65);
+    }
+
+    function playNextSound() {
+      playTone(620, 0.08, "triangle", 0.12);
+    }
+
+    function playOvertimeAlarm() {
+      playTone(220, 0.16, "sawtooth", 0.16);
+      setTimeout(() => playTone(185, 0.24, "sawtooth", 0.16), 170);
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function updateDeckDisplay() {
+      el.totalPoolCount.textContent = ALL_PROMPTS.length;
+      el.deckLeft.textContent = deck.length;
+    }
+
+    function buildDeck() {
+      deck = shuffleArray(ALL_PROMPTS);
+      updateDeckDisplay();
+    }
+
+    function stopTimerLoop() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function resetCardVisuals() {
+      stopTimerLoop();
+      timerState = "idle";
+      lastBeepSecond = null;
+
+      el.card3d.classList.remove("flipped");
+      el.cardBack.classList.remove("timeout-border");
+      el.timerRing.classList.remove("warn", "danger", "overtime");
+      el.timerRing.style.setProperty("--progress", "100%");
+      el.marble.style.setProperty("--angle", "0deg");
+      el.timerNum.textContent = "5.00";
+      el.timerNum.style.color = "var(--text-main)";
+      el.timerStatus.textContent = "카드 탭해서 시작";
+      el.overtimeBanner.classList.add("hidden");
+      el.nextBtn.disabled = true;
+    }
+
+    function prepareCard() {
+      if (deck.length === 0) {
+        buildDeck();
+      }
+      const prompt = deck.pop();
+      cardCount += 1;
+      updateDeckDisplay();
+      resetCardVisuals();
+
+      el.cardNumber.textContent = `카드 #${cardCount}`;
+      el.cardPrompt.textContent = prompt;
+    }
+
+    function startCountdown() {
+      if (timerState !== "idle") return;
+
+      playFlipSound();
+      el.card3d.classList.add("flipped");
+      el.nextBtn.disabled = false;
+
+      timerState = "running";
+      startTime = performance.now();
+      el.timerStatus.textContent = "3가지 외치는 중!";
+
+      const tick = (now) => {
+        if (timerState !== "running") return;
+
+        const elapsed = (now - startTime) / 1000;
+        const remaining = Math.max(0, DURATION - elapsed);
+        const ratio = remaining / DURATION;
+
+        el.timerNum.textContent = remaining.toFixed(2);
+        el.timerRing.style.setProperty("--progress", `${(ratio * 100).toFixed(2)}%`);
+
+        const angle = (1 - ratio) * 360;
+        el.marble.style.setProperty("--angle", `${angle.toFixed(1)}deg`);
+
+        const ceilSec = Math.ceil(remaining);
+        if (ceilSec !== lastBeepSecond && remaining > 0 && ceilSec <= 3) {
+          lastBeepSecond = ceilSec;
+          playTone(760, 0.06, "sine", 0.11);
+        }
+
+        if (remaining > 2.5) {
+          el.timerRing.classList.remove("warn", "danger");
+          el.timerNum.style.color = "var(--text-main)";
+        } else if (remaining > 1.2) {
+          el.timerRing.classList.remove("danger");
+          el.timerRing.classList.add("warn");
+          el.timerNum.style.color = "#fbbf24";
+        } else {
+          el.timerRing.classList.remove("warn");
+          el.timerRing.classList.add("danger");
+          el.timerNum.style.color = "#f87171";
+        }
+
+        if (remaining <= 0) {
+          timerState = "overtime";
+          el.timerNum.textContent = "0.00";
+          el.timerNum.style.color = "#ef4444";
+          el.timerRing.style.setProperty("--progress", "0%");
+          el.timerRing.classList.remove("warn", "danger");
+          el.timerRing.classList.add("overtime");
+          el.timerStatus.textContent = "시간 종료";
+          el.cardBack.classList.add("timeout-border");
+          el.overtimeBanner.classList.remove("hidden");
+          playOvertimeAlarm();
+          return;
+        }
+
+        rafId = requestAnimationFrame(tick);
+      };
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function handleNextCard() {
+      if (timerState === "idle" || timerState === "stopped") return;
+      stopTimerLoop();
+      timerState = "stopped";
+      playNextSound();
+      prepareCard();
+    }
+
+    function startGame() {
+      cardCount = 0;
+      buildDeck();
+      el.startScreen.classList.add("hidden");
+      el.gameScreen.classList.remove("hidden");
+      prepareCard();
+    }
+
+    function goHome() {
+      stopTimerLoop();
+      timerState = "stopped";
+      el.gameScreen.classList.add("hidden");
+      el.startScreen.classList.remove("hidden");
+    }
+
+    el.startBtn.addEventListener("click", startGame);
+    el.homeBtn.addEventListener("click", goHome);
+
+    el.card3d.addEventListener("click", startCountdown);
+    el.card3d.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        startCountdown();
+      }
+    });
+
+    el.nextBtn.addEventListener("click", handleNextCard);
+
+    el.reshuffleBtn.addEventListener("click", () => {
+      buildDeck();
+      prepareCard();
+      playNextSound();
+    });
+
+    el.soundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      el.soundToggle.textContent = soundEnabled ? "🔊 소리 ON" : "🔇 소리 OFF";
+      if (soundEnabled) playTone(660, 0.08, "sine", 0.1);
+    });
+
+    buildDeck();
+  </script>
+</body>
+</html>
